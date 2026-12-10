@@ -8,12 +8,19 @@ class AutomaticAccessGate:
 
     PIR_PIN = 13
     SERVO_PIN = 12
+    BUTTON_PIN = 16
 
     def __init__(self):
         GPIO.setmode(GPIO.BOARD)
         GPIO.setup(self.PIR_PIN, GPIO.IN)
 
         GPIO.setup(self.SERVO_PIN, GPIO.OUT)
+
+        GPIO.setup(
+            self.BUTTON_PIN,
+            GPIO.IN,
+            pull_up_down=GPIO.PUD_DOWN
+        )
 
         self.servo_pwm = GPIO.PWM(self.SERVO_PIN, 50)
         self.servo_pwm.start(5.0)
@@ -52,12 +59,15 @@ class AutomaticAccessGate:
 
     def update_gate(self) -> None:
         if self.is_person_detected():
-            self.set_gate_angle(90.0)
+            if not self.gate_open:
+                self.set_gate_angle(90.0)
         else:
-            self.set_gate_angle(0.0)
+            if self.gate_open:
+                self.set_gate_angle(0.0)
 
     def close_gate_override(self) -> None:
-        pass
+        if GPIO.input(self.BUTTON_PIN) == GPIO.HIGH:
+            self.set_gate_angle(0.0)
 
     def cleanup(self) -> None:
         self.servo_pwm.stop()
