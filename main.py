@@ -15,13 +15,17 @@ def main():
     try:
         while True:
             try:
-                #########################################
-                pass # REMOVE THIS LINE
-                ####### IMPLEMENT YOUR CODE HERE ########
+                gate.update_gate()
+                gate.close_gate_override()
 
-                #########################################
+                print(
+                    f"Gate open: {gate.gate_open}, "
+                    f"Gate angle: {gate.gate_angle}°"
+                )
+
             except AutomaticAccessGateError as e:
                 print(f"[FAULT] {e}")
+
             time.sleep(0.3)
     except KeyboardInterrupt:
         print("\nShutting down AutomaticAccessGate...")
